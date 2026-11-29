@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 04 - Découverte de Docker et déploiement d'un serveur Web</title>
+</head>
+
+<body>
+
+    <h1>🐳 Lab 04 - Découverte de Docker et déploiement d'un serveur Web</h1>
+
+    <h2>🎯 Objectif</h2>
+
+    <p>
+        Comprendre le fonctionnement de Docker et déployer sa première application dans un conteneur.
+    </p>
+
+    <p>À la fin du laboratoire, vous serez capable de :</p>
+
+    <ul>
+        <li>Installer Docker</li>
+        <li>Comprendre la différence entre une image et un conteneur</li>
+        <li>Lancer un conteneur Nginx</li>
+        <li>Accéder à un site web hébergé dans Docker</li>
+    </ul>
+
+    <hr>
+
+    <h2>📚 Rappel théorique</h2>
+
+    <h3>Sans Docker</h3>
+
+    <pre>
+Debian
+│
+├── Nginx
+├── Grafana
+├── Nextcloud
+└── Jellyfin
+    </pre>
+
+    <p>
+        Toutes les applications sont installées directement sur le système.
+    </p>
+
+    <h3>Avec Docker</h3>
+
+    <pre>
+Debian
+│
+└── Docker
+     │
+     ├── Nginx
+     ├── Grafana
+     ├── Nextcloud
+     └── Jellyfin
+    </pre>
+
+    <p>
+        Chaque application est isolée dans son propre conteneur.
+    </p>
+
+    <hr>
+
+    <h2>⚙️ Étape 1 - Installation de Docker</h2>
+
+    <p>Passage en root :</p>
+
+    <pre><code>su -</code></pre>
+
+    <p>Mise à jour du système :</p>
+
+    <pre><code>apt update</code></pre>
+
+    <p>Installation de Docker :</p>
+
+    <pre><code>apt install docker.io -y</code></pre>
+
+    <hr>
+
+    <h2>✅ Étape 2 - Vérification</h2>
+
+    <p>Vérifier la version :</p>
+
+    <pre><code>docker --version</code></pre>
+
+    <p>Exemple :</p>
+
+    <pre><code>Docker version xx.xx</code></pre>
+
+    <p>Vérifier l'état du service :</p>
+
+    <pre><code>systemctl status docker</code></pre>
+
+    <p>Résultat attendu :</p>
+
+    <pre><code>active (running)</code></pre>
+
+    <hr>
+
+    <h2>🚀 Étape 3 - Démarrage automatique</h2>
+
+    <p>Activer Docker au démarrage :</p>
+
+    <pre><code>systemctl enable docker</code></pre>
+
+    <hr>
+
+    <h2>👋 Étape 4 - Premier conteneur</h2>
+
+    <p>Docker fournit un conteneur permettant de vérifier l'installation.</p>
+
+    <pre><code>docker run hello-world</code></pre>
+
+    <p>Résultat attendu :</p>
+
+    <pre><code>Hello from Docker!</code></pre>
+
+    <hr>
+
+    <h2>📥 Étape 5 - Télécharger l'image Nginx</h2>
+
+    <p>Télécharger l'image :</p>
+
+    <pre><code>docker pull nginx</code></pre>
+
+    <p>Vérifier les images disponibles :</p>
+
+    <pre><code>docker images</code></pre>
+
+    <p>Résultat attendu :</p>
+
+    <pre><code>nginx</code></pre>
+
+    <hr>
+
+    <h2>🌐 Étape 6 - Création du conteneur Nginx</h2>
+
+    <p>Lancer le serveur web :</p>
+
+    <pre><code>docker run -d --name nginx-lab -p 8080:80 nginx</code></pre>
+
+    <h3>Comprendre la commande</h3>
+
+    <ul>
+        <li><strong>docker run</strong> : crée un conteneur.</li>
+        <li><strong>-d</strong> : exécute le conteneur en arrière-plan.</li>
+        <li><strong>--name nginx-lab</strong> : nom du conteneur.</li>
+        <li><strong>-p 8080:80</strong> : redirection de ports.</li>
+        <li><strong>nginx</strong> : image utilisée.</li>
+    </ul>
+
+    <p>Fonctionnement du port :</p>
+
+    <pre>
+PC Windows  → 8080
+Docker      → 80
+    </pre>
+
+    <hr>
+
+    <h2>📋 Étape 7 - Vérifier le conteneur</h2>
+
+    <pre><code>docker ps</code></pre>
+
+    <p>Résultat attendu :</p>
+
+    <pre>
+CONTAINER ID
+nginx-lab
+    </pre>
+
+    <hr>
+
+    <h2>🌍 Étape 8 - Accéder au site</h2>
+
+    <p>Depuis le poste Windows :</p>
+
+    <pre><code>http://192.168.1.113:8080</code></pre>
+
+    <p>
+        (Adapter l'adresse IP en fonction de votre réseau.)
+    </p>
+
+    <p>Résultat attendu :</p>
+
+    <pre><code>Welcome to nginx!</code></pre>
+
+    <p>
+        🎉 Le premier conteneur Docker est opérationnel.
+    </p>
+
+    <hr>
+
+    <h2>🔍 Étape 9 - Informations sur le conteneur</h2>
+
+    <p>Afficher les logs :</p>
+
+    <pre><code>docker logs nginx-lab</code></pre>
+
+    <p>Afficher la configuration complète :</p>
+
+    <pre><code>docker inspect nginx-lab</code></pre>
+
+    <hr>
+
+    <h2>⏹️ Étape 10 - Arrêter le conteneur</h2>
+
+    <pre><code>docker stop nginx-lab</code></pre>
+
+    <p>Vérification :</p>
+
+    <pre><code>docker ps</code></pre>
+
+    <p>
+        Le conteneur ne doit plus apparaître.
+    </p>
+
+    <hr>
+
+    <h2>▶️ Étape 11 - Relancer le conteneur</h2>
+
+    <pre><code>docker start nginx-lab</code></pre>
+
+    <hr>
+
+    <h2>🗑️ Étape 12 - Supprimer le conteneur</h2>
+
+    <p>Arrêter le conteneur :</p>
+
+    <pre><code>docker stop nginx-lab</code></pre>
+
+    <p>Supprimer le conteneur :</p>
+
+    <pre><code>docker rm nginx-lab</code></pre>
+
+    <p>Vérification :</p>
+
+    <pre><code>docker ps -a</code></pre>
+
+    <p>
+        Le conteneur <strong>nginx-lab</strong> ne doit plus apparaître.
+    </p>
+
+    <hr>
+
+    <h2>🧠 Compétences acquises</h2>
+
+    <ul>
+        <li>Installation de Docker</li>
+        <li>Compréhension Image / Conteneur</li>
+        <li>Gestion des services Docker</li>
+        <li>Déploiement d'une application</li>
+        <li>Gestion des ports</li>
+        <li>Consultation des logs</li>
+        <li>Administration de conteneurs</li>
+    </ul>
+
+    <hr>
+
+    <h2>📸 Captures à réaliser</h2>
+
+    <ul>
+        <li><code>docker --version</code></li>
+        <li><code>docker run hello-world</code></li>
+        <li><code>docker images</code></li>
+        <li><code>docker ps</code></li>
+        <li>Affichage de la page Nginx dans le navigateur</li>
+        <li><code>docker logs nginx-lab</code></li>
+    </ul>
+
+    <hr>
+
+    <h2>🎯 Conclusion</h2>
+
+    <p>
+        Ce laboratoire permet de découvrir Docker et le principe de conteneurisation.
+        Cette technologie est aujourd'hui omniprésente dans les infrastructures modernes.
+    </p>
+
+    <p>
+        Les connaissances acquises serviront de base pour les futurs laboratoires :
+    </p>
+
+    <ul>
+        <li>Grafana</li>
+        <li>Prometheus</li>
+        <li>Nextcloud</li>
+        <li>Vaultwarden</li>
+        <li>WireGuard</li>
+        <li>Portainer</li>
+    </ul>
+
+    <p>
+        Une fois ce laboratoire terminé, vous disposez d'une première expérience concrète avec Docker et les conteneurs Linux.
+    </p>
+
+</body>
+
+</html>
