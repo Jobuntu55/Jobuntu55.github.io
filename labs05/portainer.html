@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lab 05 - Portainer</title>
+</head>
+
+<body>
+
+    <h1>🐳 Lab 05 - Administration de Docker avec Portainer</h1>
+
+    <h2>🎯 Objectif</h2>
+
+    <p>
+        Découvrir Portainer et utiliser une interface graphique pour administrer
+        Docker.
+    </p>
+
+    <p>
+        À la fin de ce laboratoire, vous serez capable de :
+    </p>
+
+    <ul>
+        <li>Installer Portainer</li>
+        <li>Comprendre le rôle d'une interface d'administration Docker</li>
+        <li>Visualiser les conteneurs Docker</li>
+        <li>Consulter les images Docker</li>
+        <li>Gérer les volumes Docker</li>
+        <li>Administrer Docker sans ligne de commande</li>
+    </ul>
+
+    <hr>
+
+    <h2>📚 Rappel théorique</h2>
+
+    <h3>Docker seul</h3>
+
+    <pre>
+Debian
+│
+└── Docker
+     │
+     ├── Nginx
+     ├── Grafana
+     ├── Nextcloud
+     └── Vaultwarden
+    </pre>
+
+    <p>
+        Toute l'administration s'effectue en ligne de commande.
+    </p>
+
+    <pre><code>
+docker ps
+docker logs
+docker images
+docker rm
+    </code></pre>
+
+    <h3>Docker avec Portainer</h3>
+
+    <pre>
+Debian
+│
+└── Docker
+      │
+      └── Portainer
+            │
+            ▼
+ Interface Web
+            │
+            ▼
+Gestion graphique de Docker
+    </pre>
+
+    <p>
+        Portainer apporte une interface web simplifiant l'administration
+        des conteneurs Docker.
+    </p>
+
+    <hr>
+
+    <h2>⚙️ Étape 1 - Vérification de Docker</h2>
+
+    <p>
+        Vérifier que Docker fonctionne correctement :
+    </p>
+
+    <pre><code>
+systemctl status docker
+    </code></pre>
+
+    <p>
+        Résultat attendu :
+    </p>
+
+    <pre><code>
+active (running)
+    </code></pre>
+
+    <hr>
+
+    <h2>📦 Étape 2 - Création du volume Portainer</h2>
+
+    <p>
+        Créer un volume destiné à stocker la configuration de Portainer.
+    </p>
+
+    <pre><code>
+docker volume create portainer_data
+    </code></pre>
+
+    <p>
+        Vérification :
+    </p>
+
+    <pre><code>
+docker volume ls
+    </code></pre>
+
+    <p>
+        Résultat attendu :
+    </p>
+
+    <pre><code>
+portainer_data
+    </code></pre>
+
+    <hr>
+
+    <h2>🚀 Étape 3 - Déploiement de Portainer</h2>
+
+    <p>
+        Télécharger et lancer Portainer :
+    </p>
+
+    <pre><code>
+docker run -d \
+--name portainer \
+--restart=always \
+-p 9443:9443 \
+-v /var/run/docker.sock:/var/run/docker.sock \
+-v portainer_data:/data \
+portainer/portainer-ce:latest
+    </code></pre>
+
+    <hr>
+
+    <h2>🔍 Étape 4 - Vérification du conteneur</h2>
+
+    <pre><code>
+docker ps
+    </code></pre>
+
+    <p>
+        Résultat attendu :
+    </p>
+
+    <pre>
+CONTAINER ID
+IMAGE
+STATUS
+portainer
+    </pre>
+
+    <hr>
+
+    <h2>📝 Étape 5 - Consultation des logs</h2>
+
+    <pre><code>
+docker logs portainer
+    </code></pre>
+
+    <p>
+        Les logs permettent de diagnostiquer les erreurs et vérifier
+        le bon démarrage du conteneur.
+    </p>
+
+    <hr>
+
+    <h2>🌐 Étape 6 - Accès à l'interface Web</h2>
+
+    <p>
+        Identifier l'adresse IP du serveur :
+    </p>
+
+    <pre><code>
+hostname -I
+    </code></pre>
+
+    <p>
+        Exemple :
+    </p>
+
+    <pre><code>
+192.168.1.113
+    </code></pre>
+
+    <p>
+        Accéder ensuite à :
+    </p>
+
+    <pre><code>
+https://192.168.1.113:9443
+    </code></pre>
+
+    <p>
+        Un avertissement de sécurité peut apparaître.
+        Il est normal lors de l'utilisation d'un certificat auto-signé.
+    </p>
+
+    <hr>
+
+    <h2>👤 Étape 7 - Création du compte administrateur</h2>
+
+    <p>
+        Lors du premier accès :
+    </p>
+
+    <ul>
+        <li>Créer un utilisateur administrateur</li>
+        <li>Choisir un mot de passe sécurisé</li>
+        <li>Finaliser l'installation</li>
+    </ul>
+
+    <p>
+        Exemple :
+    </p>
+
+    <pre>
+Utilisateur : jonathan
+Mot de passe : ************
+    </pre>
+
+    <hr>
+
+    <h2>🖥️ Étape 8 - Découverte de l'interface</h2>
+
+    <p>
+        Une fois connecté, Portainer affiche plusieurs sections :
+    </p>
+
+    <ul>
+        <li><strong>Containers</strong> : gestion des conteneurs</li>
+        <li><strong>Images</strong> : images Docker téléchargées</li>
+        <li><strong>Volumes</strong> : stockage persistant</li>
+        <li><strong>Networks</strong> : réseaux Docker</li>
+        <li><strong>Stacks</strong> : déploiement d'applications complètes</li>
+    </ul>
+
+    <hr>
+
+    <h2>📊 Étape 9 - Analyse du conteneur Nginx</h2>
+
+    <p>
+        Vérifier la présence du conteneur créé lors du Lab 04.
+    </p>
+
+    <pre>
+Containers
+ └── nginx-lab
+    </pre>
+
+    <p>
+        Depuis Portainer il est possible de :
+    </p>
+
+    <ul>
+        <li>Démarrer un conteneur</li>
+        <li>Arrêter un conteneur</li>
+        <li>Redémarrer un conteneur</li>
+        <li>Consulter les logs</li>
+        <li>Supprimer un conteneur</li>
+    </ul>
+
+    <hr>
+
+    <h2>🛡️ Sécurité</h2>
+
+    <ul>
+        <li>Utiliser un mot de passe fort.</li>
+        <li>Limiter l'accès au port 9443.</li>
+        <li>Mettre régulièrement Portainer à jour.</li>
+        <li>Conserver le volume <code>portainer_data</code> afin de sauvegarder la configuration.</li>
+        <li>Ne pas exposer inutilement Portainer sur Internet.</li>
+    </ul>
+
+    <hr>
+
+    <h2>🧠 Compétences acquises</h2>
+
+    <ul>
+        <li>Installation de Portainer</li>
+        <li>Création d'un volume Docker</li>
+        <li>Déploiement d'un conteneur Docker</li>
+        <li>Consultation des logs</li>
+        <li>Gestion graphique de Docker</li>
+        <li>Analyse des conteneurs</li>
+        <li>Compréhension des volumes Docker</li>
+    </ul>
+
+    <hr>
+
+    <h2>📸 Captures à réaliser</h2>
+
+    <ul>
+        <li><code>docker volume ls</code></li>
+        <li><code>docker ps</code></li>
+        <li><code>docker logs portainer</code></li>
+        <li>Écran de connexion Portainer</li>
+        <li>Tableau de bord Portainer</li>
+        <li>Liste des conteneurs</li>
+        <li>Liste des images Docker</li>
+    </ul>
+
+    <hr>
+
+    <h2>🎯 Conclusion</h2>
+
+    <p>
+        Ce laboratoire a permis de découvrir Portainer, une interface graphique
+        simplifiant considérablement l'administration de Docker.
+    </p>
+
+    <p>
+        Grâce à cet outil, il devient possible de gérer des conteneurs,
+        des images et des volumes sans utiliser systématiquement la ligne
+        de commande.
+    </p>
+
+    <p>
+        Cette solution sera particulièrement utile pour les futurs laboratoires
+        impliquant Grafana, Nextcloud, WireGuard ou encore Vaultwarden.
+    </p>
+
+</body>
+
+</html>
